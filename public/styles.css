@@ -334,14 +334,16 @@ td.mono {
   font-family: var(--mono);
 }
 
-@media (max-width: 800px) {
+@media (max-width: 900px) {
+  .kpis {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
   .top {
     flex-direction: column;
     align-items: flex-start;
-  }
-
-  .kpis {
-    grid-template-columns: 1fr;
   }
 
   .filters {

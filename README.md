@@ -1,58 +1,60 @@
 # Ops usage dashboard
 
-Morning page for an operations lead: thirty days of usage across eight services, boiled down to a few numbers they can act on in about ten minutes.
+Page an ops lead opens first thing: 30 days of usage for 8 services, in ~10 minutes.
 
-## Run (one command)
+Built mostly with Codex / an AI coding agent (scaffold, cleaning, API, UI, tests). I steered the plan, picked the KPIs, and decided how to treat the weird rows — especially the Oct 19 `Payments-API` remapping. Details in `NOTES.md`.
 
-Requires **Node.js 18+**. No extra packages to install.
+## Run
+
+Node 18+. No install step.
 
 ```bash
 npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Then open http://localhost:3000
 
 ```bash
 npm test
 ```
 
-## What’s on the page
+## What’s here
 
-**Core**
+**Asked for (core)**
 
-- Small HTTP API (`/api/dashboard`, `/api/meta`, `/api/health`) plus a single static page
-- Three decision KPIs: **error rate**, **spend in range**, **avg p95 latency**
-- **Filter by service**
+- Small API + one page
+- Three numbers: error rate, spend, avg p95
+- Filter by service
 
-**Stretches included**
+**Optional stretches I kept**
 
-- Date range filter + search (service / region / date)
-- Auto insights (services getting worse, highest error rate, costliest)
-- Click a service row for a daily error-rate sparkline
-- Tests for cleaning, filtering, trend detection, and the real dataset
+- Date range + search
+- Page calls out services getting worse
+- Tests on the data handling
 
-## Data issues I handled
+## Rough edges in the data
 
-| Issue | What I did |
+| What I noticed | What I did |
 | --- | --- |
-| Duplicate `payments-api` row on `2026-10-12` | Deduped on `date + service + region` |
-| `Payments-API` casing | Normalized service names to lowercase |
-| `Payments-API` on `2026-10-19` (~588k req, p95 ~46ms) while `web-gateway` is missing that day | Remapped to `web-gateway` (metric fingerprint matches gateway, not payments) |
-| `p95_ms: null` (media-resize, auth-api) | Kept the row; excluded nulls from latency averages |
-| Negative `cost_usd` (search, `2026-10-09`) | Kept the row; excluded negative costs from spend totals |
+| Duplicate `payments-api` on 2026-10-12 | Drop duplicate (`date + service + region`) |
+| `Payments-API` vs `payments-api` | Lowercase service names |
+| Oct 19 `Payments-API` (~588k req) while `web-gateway` is missing that day | Treat as mislabeled `web-gateway` |
+| `p95_ms: null` | Keep row; skip nulls in latency avg |
+| Negative `cost_usd` on search | Keep row; skip negatives in spend |
 
-Cleaning lives in `server/data.js` and is summarized under **Data notes** on the page.
+Logic is in `server/data.js`. The page shows a short “Data notes” line with counts.
 
-## Project layout
+## Layout
 
 ```
-data/service-usage.json   # source dataset
-server/data.js            # clean + aggregate
-server/index.js           # API + static file server
-public/                   # dashboard UI
-test/data.test.js         # node:test suite
+data/service-usage.json
+server/data.js      # clean + aggregate
+server/index.js     # API + static files
+public/             # UI
+test/data.test.js
+NOTES.md            # how I used AI + what I’d change
 ```
 
-## One thing I’d change
+## One thing I’d change next
 
-I’d add a short **“yesterday vs 7-day baseline”** strip per service (error rate and cost) so the morning glance answers “is today weird?” without opening the sparkline. Right now trends compare the first vs second half of whatever date range is selected, which is useful for degradation but less crisp for a daily ritual.
+A “yesterday vs last 7 days” strip. Half-vs-half trend is fine for “getting worse,” but a morning ritual wants “is today weird?” first.

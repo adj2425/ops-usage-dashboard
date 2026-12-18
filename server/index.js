@@ -106,6 +106,15 @@ const server = http.createServer((req, res) => {
   }
 });
 
+server.on("error", (err) => {
+  if (err && err.code === "EADDRINUSE") {
+    console.error(`Port ${PORT} is already in use. Stop the other process or set PORT=...`);
+    process.exit(1);
+  }
+  console.error(err);
+  process.exit(1);
+});
+
 server.listen(PORT, () => {
   console.log(`Ops usage dashboard → http://localhost:${PORT}`);
   console.log(`API: /api/dashboard  |  health: /api/health`);
