@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ops morning — service usage</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="top">
+        <div>
+          <p class="eyebrow">Morning brief · 10 minutes</p>
+          <h1>Service usage</h1>
+          <p class="sub">
+            What changed, what’s expensive, and what needs a look before standup.
+          </p>
+        </div>
+        <p id="range-label" class="range-label"></p>
+      </header>
+
+      <section class="filters" aria-label="Filters">
+        <label>
+          Service
+          <select id="service"></select>
+        </label>
+        <label>
+          From
+          <input type="date" id="from" />
+        </label>
+        <label>
+          To
+          <input type="date" id="to" />
+        </label>
+        <label class="grow">
+          Search
+          <input
+            type="search"
+            id="q"
+            placeholder="service, region, or date"
+            autocomplete="off"
+          />
+        </label>
+        <button type="button" id="reset" class="ghost">Reset</button>
+      </section>
+
+      <section id="kpis" class="kpis" aria-live="polite"></section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>What stands out</h2>
+          <p>Auto-flagged from the filtered range — error trend first, then cost.</p>
+        </div>
+        <ul id="insights" class="insights"></ul>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>By service</h2>
+          <p>Sorted by error rate. Open a row for the daily series.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Service</th>
+                <th>Trend</th>
+                <th>Error rate</th>
+                <th>Requests</th>
+                <th>Errors</th>
+                <th>Avg p95</th>
+                <th>Cost</th>
+              </tr>
+            </thead>
+            <tbody id="services-body"></tbody>
+          </table>
+        </div>
+        <div id="spark" class="spark" hidden>
+          <div class="spark-head">
+            <strong id="spark-title"></strong>
+            <span id="spark-meta"></span>
+          </div>
+          <canvas id="spark-canvas" width="900" height="160" aria-label="Error rate over time"></canvas>
+        </div>
+      </section>
+
+      <section class="panel compact">
+        <div class="panel-head">
+          <h2>Data notes</h2>
+          <p id="issues-summary"></p>
+        </div>
+      </section>
+
+      <p id="status" class="status" role="status"></p>
+    </div>
+    <script src="/app.js"></script>
+  </body>
+</html>
